@@ -80,6 +80,41 @@ export function CatalogFilters({ countries, categories }: { countries: Country[]
         <input type="checkbox" className="checkbox" checked={sp.get("open") === "1"} onChange={(e) => set("open", e.target.checked ? "1" : "")} />
         Open calls only
       </label>
+      <div className="border-t border-line pt-3 space-y-2">
+        <div className="text-xs font-semibold text-muted uppercase tracking-wide">Blended Finance</div>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          <input type="checkbox" className="checkbox" checked={sp.get("capex") === "1"} onChange={(e) => set("capex", e.target.checked ? "1" : "")} />
+          CAPEX eligible
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          <input type="checkbox" className="checkbox" checked={sp.get("opex") === "1"} onChange={(e) => set("opex", e.target.checked ? "1" : "")} />
+          OPEX eligible
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          <input type="checkbox" className="checkbox" checked={sp.get("cofund") === "1"} onChange={(e) => set("cofund", e.target.checked ? "1" : "")} />
+          Co-financing required
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          <input type="checkbox" className="checkbox" checked={sp.get("combo") === "1"} onChange={(e) => set("combo", e.target.checked ? "1" : "")} />
+          Grant + loan combination
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          <input type="checkbox" className="checkbox" checked={sp.get("ua") === "1"} onChange={(e) => set("ua", e.target.checked ? "1" : "")} />
+          Ukraine eligible
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          <input type="checkbox" className="checkbox" checked={sp.get("sme") === "1"} onChange={(e) => set("sme", e.target.checked ? "1" : "")} />
+          SME eligible
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          <input type="checkbox" className="checkbox" checked={sp.get("vet") === "1"} onChange={(e) => set("vet", e.target.checked ? "1" : "")} />
+          Veteran business
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          <input type="checkbox" className="checkbox" checked={sp.get("women") === "1"} onChange={(e) => set("women", e.target.checked ? "1" : "")} />
+          Women entrepreneurship
+        </label>
+      </div>
       <button onClick={() => router.push("/grants")} className="btn btn-outline btn-sm w-full">Reset filters</button>
     </aside>
   );

@@ -38,6 +38,33 @@ export default async function DashboardHome() {
         <Stat value={apps.length} label="Tracked applications" hint={`${apps.filter((a) => ["submitted", "under_review"].includes(a.status)).length} in review`} />
         <Stat value={notif.filter((n) => n.kind === "deadline").length} label="Deadline reminders (14d)" />
         <Stat value={apps.filter((a) => a.status === "approved").length} label="Approved 🎉" />
+        <Stat value={db.projects.filter((p) => p.userId === user.id).length} label="Projects" hint="AI Project Intake" />
+        <Stat value={db.capitalStacks.filter((c) => db.projects.some((p) => p.id === c.projectId && p.userId === user.id)).length} label="Capital Stacks" hint="Blended Finance" />
+        <Stat value={db.trackerEntries.filter((t) => t.userId === user.id).length} label="Tracker Entries" hint="Application Tracker" />
+        <Stat value={db.loanPrograms.length} label="Loan Programs" hint="5-7-9% available" />
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Link href="/dashboard/intake" className="card card-pad hover:border-brand transition-colors">
+          <div className="text-2xl">🤖</div>
+          <div className="text-sm font-semibold text-ink mt-2">AI Project Intake</div>
+          <div className="text-xs text-muted mt-1">Describe your idea → structured Project Passport</div>
+        </Link>
+        <Link href="/dashboard/capital-stack" className="card card-pad hover:border-brand transition-colors">
+          <div className="text-2xl">📈</div>
+          <div className="text-sm font-semibold text-ink mt-2">Blended Finance</div>
+          <div className="text-xs text-muted mt-1">Combine grants, loans & equity — capital stack</div>
+        </Link>
+        <Link href="/dashboard/loans-5-7-9" className="card card-pad hover:border-brand transition-colors">
+          <div className="text-2xl">🏦</div>
+          <div className="text-sm font-semibold text-ink mt-2">5-7-9% Loans</div>
+          <div className="text-xs text-muted mt-1">State-supported lending — eligibility checker</div>
+        </Link>
+        <Link href="/dashboard/applications" className="card card-pad hover:border-brand transition-colors">
+          <div className="text-2xl">✍️</div>
+          <div className="text-sm font-semibold text-ink mt-2">Application Studio</div>
+          <div className="text-xs text-muted mt-1">Split-screen editor with AI draft generation</div>
+        </Link>
       </div>
 
       <section>

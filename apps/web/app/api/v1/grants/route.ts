@@ -21,7 +21,16 @@ export async function GET(req: NextRequest) {
     deadlineBefore: p.get("deadlineBefore") || undefined,
     sort: (p.get("sort") as SearchOpts["sort"]) || undefined,
     page: num("page") || 1,
-    limit: num("limit") || 12
+    limit: num("limit") || 12,
+    // Blended finance filters
+    capexEligible: p.get("capex") === "1",
+    opexEligible: p.get("opex") === "1",
+    coFinRequired: p.get("cofund") === "1",
+    comboAllowed: p.get("combo") === "1",
+    ukraineEligible: p.get("ua") === "1",
+    smeEligible: p.get("sme") === "1",
+    veteranEligible: p.get("vet") === "1",
+    womenEntrepreneur: p.get("women") === "1",
   };
   const res = searchGrants(opts);
   return NextResponse.json({

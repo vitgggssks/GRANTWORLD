@@ -24,7 +24,16 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
     openOnly: one(searchParams.open) === "1",
     sort: one(searchParams.sort) as SearchOpts["sort"],
     page: Number(one(searchParams.page) || 1),
-    limit: 12
+    limit: 12,
+    // Blended finance filters
+    capexEligible: one(searchParams.capex) === "1",
+    opexEligible: one(searchParams.opex) === "1",
+    coFinRequired: one(searchParams.cofund) === "1",
+    comboAllowed: one(searchParams.combo) === "1",
+    ukraineEligible: one(searchParams.ua) === "1",
+    smeEligible: one(searchParams.sme) === "1",
+    veteranEligible: one(searchParams.vet) === "1",
+    womenEntrepreneur: one(searchParams.women) === "1",
   };
   const res = searchGrants(opts);
   const displayCur = (one(searchParams.cur) || "USD").toUpperCase();

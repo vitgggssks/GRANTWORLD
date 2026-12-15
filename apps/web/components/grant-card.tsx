@@ -4,6 +4,19 @@ import { fmtMoney, deadlineLabel, countryName } from "@/lib/format";
 import { convertCurrency } from "@/lib/store";
 import { DemoBadge, TypeBadge } from "./ui";
 
+/** Client-side "Add to Capital Stack" button — links to the dashboard capital stack
+ *  with the grant pre-selected for financing attachment. */
+function AddToStackButton({ grant }: { grant: GrantProgram }) {
+  return (
+    <Link
+      href={`/dashboard/capital-stack?grant=${encodeURIComponent(grant.id)}`}
+      className="btn btn-outline btn-sm w-full mt-3"
+    >
+      📊 + Add to Capital Stack
+    </Link>
+  );
+}
+
 /** Quick-fit footer shown on every card so a visitor can instantly judge:
  *  award size per application, sum limits, co-financing, who may apply. */
 function FitStrip({ grant, displayCur }: { grant: GrantProgram; displayCur: string }) {
@@ -76,6 +89,7 @@ export function GrantCard({ grant, categories, displayCur = "USD" }: { grant: Gr
           {catNames.slice(0, 2).map((c) => <span key={c} className="badge badge-muted">{c}</span>)}
         </div>
       )}
+      <AddToStackButton grant={grant} />
     </Link>
   );
 }

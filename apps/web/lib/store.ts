@@ -33,6 +33,12 @@ import {
 } from "./seed/base";
 import { hashPassword, newId, nowIso, sha256, slugify, todayIso } from "./util";
 import { hasPg, pgSave, pgDelete, pgLoadAll } from "./pg";
+import {
+  ProjectPassport, CapitalStack, FinancingScenario, LoanProgram, LoanProgramRule,
+  BankProduct, ApplicationDocument, ApplicationVersion, ApplicationTrackerEntry,
+  ExternalAIExport, ExternalAIImport, ExchangeRate,
+} from "./blended";
+import { loanProgramsSeed, loanRulesSeed, bankProductsSeed, exchangeRatesSeed } from "./seed/blended";
 
 export interface DB {
   grants: GrantProgram[];
@@ -54,6 +60,19 @@ export interface DB {
   views: Record<string, number>;
   clicks: Record<string, number>;
   versions: GrantVersion[];
+  // BLENDED FINANCE ORCHESTRATION
+  projects: ProjectPassport[];
+  capitalStacks: CapitalStack[];
+  scenarios: FinancingScenario[];
+  loanPrograms: LoanProgram[];
+  loanRules: LoanProgramRule[];
+  bankProducts: BankProduct[];
+  appDocuments: ApplicationDocument[];
+  appVersions: ApplicationVersion[];
+  trackerEntries: ApplicationTrackerEntry[];
+  aiExports: ExternalAIExport[];
+  aiImports: ExternalAIImport[];
+  exchangeRates: ExchangeRate[];
 }
 
 function createDb(): DB {
@@ -80,7 +99,19 @@ function createDb(): DB {
     messages: [],
     views: {},
     clicks: {},
-    versions: []
+    versions: [],
+    projects: [],
+    capitalStacks: [],
+    scenarios: [],
+    loanPrograms: loanProgramsSeed.map((p) => ({ ...p })),
+    loanRules: loanRulesSeed.map((r) => ({ ...r })),
+    bankProducts: bankProductsSeed.map((b) => ({ ...b })),
+    appDocuments: [],
+    appVersions: [],
+    trackerEntries: [],
+    aiExports: [],
+    aiImports: [],
+    exchangeRates: exchangeRatesSeed.map((e) => ({ ...e })),
   };
 }
 
@@ -94,7 +125,7 @@ export const db: DB = g.__GW_DB ?? (g.__GW_DB = createDb());
    dictionaries (countries, categories, plans) stay code-seeded.
    ============================================================ */
 
-function save(col: string, obj: { id?: string } | null | undefined): void {
+export function save(col: string, obj: { id?: string } | null | undefined): void {
   if (obj && obj.id) void pgSave(col, obj.id, obj).catch((e) => console.error("[gw:pg] save", col, e));
 }
 function del(col: string, id: string): void {
@@ -109,7 +140,7 @@ function saveCounters(): void {
   }, 500);
 }
 
-const PERSISTED_COLS = ["grants", "users", "orgs", "saved", "applications", "subscriptions", "payments", "apiKeys", "audit", "tenants", "messages", "versions", "sources"] as const;
+const PERSISTED_COLS = ["grants", "users", "orgs", "saved", "applications", "subscriptions", "payments", "apiKeys", "audit", "tenants", "messages", "versions", "sources", "projects", "capitalStacks", "scenarios", "loanPrograms", "loanRules", "bankProducts", "appDocuments", "appVersions", "trackerEntries", "aiExports", "aiImports", "exchangeRates"] as const;
 
 export const dbReady: Promise<void> = (async () => {
   if (!hasPg()) return;
@@ -191,6 +222,15 @@ export interface SearchOpts {
   sort?: "relevance" | "deadline" | "newest" | "amount_desc";
   page?: number;
   limit?: number;
+  // BLENDED FINANCE FILTERS
+  capexEligible?: boolean;
+  opexEligible?: boolean;
+  coFinRequired?: boolean;
+  comboAllowed?: boolean;
+  ukraineEligible?: boolean;
+  smeEligible?: boolean;
+  veteranEligible?: boolean;
+  womenEntrepreneur?: boolean;
 }
 
 function tokens(s: string): string[] {
@@ -246,6 +286,15 @@ export function searchGrants(opts: SearchOpts): { items: GrantProgram[]; total: 
   if (opts.maxAmount !== undefined && opts.maxAmount !== null && !isNaN(opts.maxAmount)) {
     list = list.filter((gr) => gr.funding_min === null || gr.funding_min <= opts.maxAmount!);
   }
+  // BLENDED FINANCE FILTERS
+  if (opts.capexEligible) list = list.filter((gr) => gr.industries.some((i) => /manufactur|machinery|construction|equipment|energy|renewable/i.test(i)) || /capex|equipment|equipment|machinery|construction/i.test(gr.summary));
+  if (opts.opexEligible) list = list.filter((gr) => /working capital|opex|operational/i.test(gr.summary) || gr.categories.some((c) => /trade|services|business/i.test(c)));
+  if (opts.coFinRequired) list = list.filter((gr) => gr.co_financing_required === true);
+  if (opts.comboAllowed) list = list.filter((gr) => gr.funding_format === "mixed" || /combined|blended|grant.*loan|loan.*grant/i.test(gr.summary));
+  if (opts.ukraineEligible) list = list.filter((gr) => gr.countries.includes("UA") || gr.countries.includes("*"));
+  if (opts.smeEligible) list = list.filter((gr) => /sme|small|medium|enterprise/i.test(gr.summary) || gr.target_groups.some((t) => /sme|small|medium/i.test(t)));
+  if (opts.veteranEligible) list = list.filter((gr) => /veteran|ветеран/i.test(gr.summary) || gr.target_groups.some((t) => /veteran/i.test(t)));
+  if (opts.womenEntrepreneur) list = list.filter((gr) => /women|женщин|female/i.test(gr.summary) || gr.target_groups.some((t) => /women|female/i.test(t)));
 
   const scored = list.map((gr) => ({ gr, score: textScore(gr, kw) }));
   if (kw.length > 0) {
