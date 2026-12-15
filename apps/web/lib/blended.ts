@@ -255,6 +255,7 @@ export interface ExternalAIImport {
   fileType: "docx" | "pdf" | "text";
   content: string;
   matchedSections: Record<string, string>;
+  sourceService: string;
   reviewed: boolean;
   approved: boolean;
   createdAt: string;

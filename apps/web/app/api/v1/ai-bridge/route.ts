@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
     fileType: body.fileType || "text",
     content: body.content || "",
     matchedSections: body.matchedSections || {},
+    sourceService: body.sourceService || "",
     reviewed: false,
     approved: false,
     createdAt: nowIso(),
