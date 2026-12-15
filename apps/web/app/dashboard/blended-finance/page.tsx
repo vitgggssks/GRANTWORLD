@@ -22,12 +22,13 @@ const STEP_LABELS: Record<Step, string> = {
 
 function Step1({
   desc, setDesc, name, setName, industry, setIndustry, country, setCountry,
-  onNext,
+  searchingCosts, onNext,
 }: {
   desc: string; setDesc: (v: string) => void;
   name: string; setName: (v: string) => void;
   industry: string; setIndustry: (v: string) => void;
   country: string; setCountry: (v: string) => void;
+  searchingCosts: boolean;
   onNext: () => void;
 }) {
   return (
@@ -63,7 +64,9 @@ function Step1({
           </select>
         </div>
       </div>
-      <button onClick={onNext} disabled={!desc.trim()} className="btn btn-primary">Build Business Plan →</button>
+      <button onClick={onNext} disabled={!desc.trim() || searchingCosts} className="btn btn-primary">
+        {searchingCosts ? "🔍 Searching equipment costs..." : "Build Business Plan →"}
+      </button>
     </Card>
   );
 }
@@ -487,6 +490,7 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
   // Application
   const [applicationText, setApplicationText] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [searchingCosts, setSearchingCosts] = useState(false);
 
   // Load programs when entering step 3
   useEffect(() => {
@@ -526,16 +530,35 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
     setSelectedLoans((prev) => prev.some((x) => x.id === l.id) ? prev.filter((x) => x.id !== l.id) : [...prev, l]);
   }
 
-  function handleStep1Next() {
-    // Auto-suggest minimal plan values based on description
-    const text = desc.toLowerCase();
+  async function handleStep1Next() {
+    // If no CAPEX/OPEX provided, search for equipment costs via API
     if (!capex && !opex) {
-      // Default: assume 500k UAH for small, 2M for medium
-      const isLarge = text.length > 300;
-      setCapex(String(isLarge ? 1500000 : 300000));
-      setOpex(String(isLarge ? 500000 : 150000));
+      setSearchingCosts(true);
+      try {
+        const res = await fetch(`/api/v1/equipment-cost-search?q=${encodeURIComponent(desc)}&industry=${industry}`);
+        const data = await res.json();
+        if (data.capexUAH && data.opexUAH) {
+          setCapex(String(data.capexUAH));
+          setOpex(String(data.opexUAH));
+        } else {
+          // Fallback heuristic
+          const isLarge = desc.length > 300 || /mill|мільйон|million/i.test(desc);
+          setCapex(String(isLarge ? 1500000 : 300000));
+          setOpex(String(isLarge ? 500000 : 150000));
+        }
+      } catch (e) {
+        // Fallback heuristic
+        const isLarge = desc.length > 300 || /mill|мільйон|million/i.test(desc);
+        setCapex(String(isLarge ? 1500000 : 300000));
+        setOpex(String(isLarge ? 500000 : 150000));
+      } finally {
+        setSearchingCosts(false);
+      }
     }
-    if (!ownContrib) setOwnContrib(String(Math.round((parseFloat(capex) + parseFloat(opex)) * 0.2) || 100000));
+    if (!ownContrib && hasOwnContrib) {
+      const total = (parseFloat(capex) || 0) + (parseFloat(opex) || 0);
+      setOwnContrib(String(Math.round(total * 0.2) || 100000));
+    }
     if (!employment) setEmployment("5");
     setStep(2);
   }
@@ -559,7 +582,7 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
 
       {/* Step content */}
       {step === 1 && (
-        <Step1 desc={desc} setDesc={setDesc} name={name} setName={setName} industry={industry} setIndustry={setIndustry} country={country} setCountry={setCountry} onNext={handleStep1Next} />
+        <Step1 desc={desc} setDesc={setDesc} name={name} setName={setName} industry={industry} setIndustry={setIndustry} country={country} setCountry={setCountry} searchingCosts={searchingCosts} onNext={handleStep1Next} />
       )}
       {step === 2 && (
         <Step2
