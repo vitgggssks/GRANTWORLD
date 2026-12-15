@@ -77,6 +77,7 @@ function Step2({
   capex, setCapex, opex, setOpex, revenue, setRevenue,
   employment, setEmployment, ownContrib, setOwnContrib,
   timeline, setTimeline,
+  hasOwnContrib, setHasOwnContrib,
   onNext, onBack,
 }: {
   name: string; desc: string; industry: string; country: string;
@@ -86,12 +87,13 @@ function Step2({
   employment: string; setEmployment: (v: string) => void;
   ownContrib: string; setOwnContrib: (v: string) => void;
   timeline: string; setTimeline: (v: string) => void;
+  hasOwnContrib: boolean; setHasOwnContrib: (v: boolean) => void;
   onNext: () => void; onBack: () => void;
 }) {
   const capexNum = parseFloat(capex) || 0;
   const opexNum = parseFloat(opex) || 0;
   const totalInvest = capexNum + opexNum;
-  const ownNum = parseFloat(ownContrib) || 0;
+  const ownNum = hasOwnContrib ? (parseFloat(ownContrib) || 0) : 0;
   const externalNeed = Math.max(0, totalInvest - ownNum);
 
   return (
@@ -102,6 +104,30 @@ function Step2({
         <div className="flex gap-2 mt-2 flex-wrap">
           <span className="badge badge-muted">{industry}</span>
           <span className="badge badge-muted">{country}</span>
+        </div>
+      </div>
+
+      {/* Own contribution toggle */}
+      <div className="border-t border-line pt-4">
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <div>
+            <h3 className="text-sm font-semibold text-ink">Own contribution</h3>
+            <p className="text-xs text-muted mt-0.5">Financing model: grant + loan. Own contribution is optional.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => { setHasOwnContrib(false); setOwnContrib(""); }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${!hasOwnContrib ? "bg-brand text-white" : "bg-sidebar text-muted"}`}
+            >
+              Without own contribution
+            </button>
+            <button
+              onClick={() => setHasOwnContrib(true)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${hasOwnContrib ? "bg-brand text-white" : "bg-sidebar text-muted"}`}
+            >
+              With own contribution
+            </button>
+          </div>
         </div>
       </div>
 
@@ -118,7 +144,14 @@ function Step2({
           </div>
           <div>
             <label className="block text-xs text-muted mb-1">Own contribution</label>
-            <input type="number" value={ownContrib} onChange={(e) => setOwnContrib(e.target.value)} className="w-full rounded-lg border border-line px-3 py-2 text-sm" placeholder="0" />
+            <input
+              type="number"
+              value={ownContrib}
+              onChange={(e) => setOwnContrib(e.target.value)}
+              disabled={!hasOwnContrib}
+              className={`w-full rounded-lg px-3 py-2 text-sm ${hasOwnContrib ? "border-line" : "border-line bg-sidebar opacity-50"}`}
+              placeholder="0"
+            />
           </div>
           <div>
             <label className="block text-xs text-muted mb-1">Expected revenue</label>
@@ -137,8 +170,8 @@ function Step2({
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Stat value={`${totalInvest.toLocaleString()} UAH`} label="Total Investment" />
-        <Stat value={`${ownNum.toLocaleString()} UAH`} label="Own Contribution" />
-        <Stat value={`${externalNeed.toLocaleString()} UAH`} label="External Funding Needed" />
+        <Stat value={hasOwnContrib ? `${ownNum.toLocaleString()} UAH` : "—"} label="Own Contribution" hint={hasOwnContrib ? undefined : "Grant + loan only"} />
+        <Stat value={`${externalNeed.toLocaleString()} UAH`} label="External Funding Needed" hint="Grant + loan" />
         <Stat value={employment || "0"} label="Jobs" />
       </div>
 
@@ -256,6 +289,7 @@ function Step3({
 
 function Step4({
   name, desc, industry, country, capex, opex, ownContrib, revenue, employment, timeline,
+  hasOwnContrib,
   selectedGrants, selectedLoans,
   applicationText, setApplicationText,
   generating, downloading,
@@ -263,6 +297,7 @@ function Step4({
 }: {
   name: string; desc: string; industry: string; country: string;
   capex: string; opex: string; ownContrib: string; revenue: string; employment: string; timeline: string;
+  hasOwnContrib: boolean;
   selectedGrants: any[]; selectedLoans: any[];
   applicationText: string; setApplicationText: (v: string) => void;
   generating: boolean; downloading: boolean;
@@ -271,7 +306,7 @@ function Step4({
   const capexNum = parseFloat(capex) || 0;
   const opexNum = parseFloat(opex) || 0;
   const totalInvest = capexNum + opexNum;
-  const ownNum = parseFloat(ownContrib) || 0;
+  const ownNum = hasOwnContrib ? (parseFloat(ownContrib) || 0) : 0;
   const externalNeed = Math.max(0, totalInvest - ownNum);
 
   // Determine financing structure based on selected programs
@@ -293,7 +328,8 @@ function Step4({
       lines.push("");
       lines.push("1. EXECUTIVE SUMMARY");
       lines.push(`${desc || ""}`);
-      lines.push(`The project requires a total investment of ${totalInvest.toLocaleString()} UAH (CAPEX: ${capexNum.toLocaleString()} UAH, OPEX: ${opexNum.toLocaleString()} UAH). The own contribution is ${ownNum.toLocaleString()} UAH. External funding needed: ${externalNeed.toLocaleString()} UAH.`);
+      const ownText = hasOwnContrib ? `The own contribution is ${ownNum.toLocaleString()} UAH.` : `The project has no own contribution — fully funded by grant + loan.`;
+      lines.push(`The project requires a total investment of ${totalInvest.toLocaleString()} UAH (CAPEX: ${capexNum.toLocaleString()} UAH, OPEX: ${opexNum.toLocaleString()} UAH). ${ownText} External funding needed: ${externalNeed.toLocaleString()} UAH.`);
       lines.push("");
       lines.push("2. PROJECT DESCRIPTION");
       lines.push(`${desc || "Project description not provided."}`);
@@ -321,15 +357,19 @@ function Step4({
         lines.push(`  Loan coverage: ${loanTotal.toLocaleString()} UAH`);
         lines.push("");
       }
-      lines.push(`  OWN CONTRIBUTION: ${ownNum.toLocaleString()} UAH`);
+      if (hasOwnContrib) {
+        lines.push(`  OWN CONTRIBUTION: ${ownNum.toLocaleString()} UAH`);
+      } else {
+        lines.push(`  OWN CONTRIBUTION: None — project fully funded by grant + loan`);
+      }
       lines.push(`  TOTAL EXTERNAL FUNDING NEEDED: ${externalNeed.toLocaleString()} UAH`);
       lines.push("");
       if (hasGrant && hasLoan) {
         lines.push(`  CO-FINANCING MODEL: Grant funds cover CAPEX and eligible expenses. Loan funds cover the remaining gap and working capital. The combination ensures the project is fully financed without over-leveraging.`);
       } else if (hasGrant) {
-        lines.push(`  CO-FINANCING MODEL: Grant funds plus own contribution cover the total investment.`);
+        lines.push(`  CO-FINANCING MODEL: Grant funds${hasOwnContrib ? " plus own contribution" : ""} cover the total investment.`);
       } else if (hasLoan) {
-        lines.push(`  CO-FINANCING MODEL: Loan funds plus own contribution cover the total investment.`);
+        lines.push(`  CO-FINANCING MODEL: Loan funds${hasOwnContrib ? " plus own contribution" : ""} cover the total investment.`);
       }
       lines.push("");
       lines.push("4. MARKET ANALYSIS");
@@ -344,15 +384,17 @@ function Step4({
       lines.push("7. JOBS & SOCIAL IMPACT");
       lines.push(`The project will create ${employment || "0"} new jobs. Social impact includes economic development and skill creation in ${country}.`);
       lines.push("");
-      lines.push("8. FINANCIAL FORECAST");
+      lines.push(`8. FINANCIAL FORECAST`);
       lines.push(`Expected revenue: ${(parseFloat(revenue) || 0).toLocaleString()} UAH.`);
-      lines.push(`Total investment: ${totalInvest.toLocaleString()} UAH. Own contribution: ${ownNum.toLocaleString()} UAH.`);
+      lines.push(`Total investment: ${totalInvest.toLocaleString()} UAH. ${hasOwnContrib ? `Own contribution: ${ownNum.toLocaleString()} UAH.` : `No own contribution.`}`);
       lines.push(`External funding: ${externalNeed.toLocaleString()} UAH (grant + loan).`);
       lines.push("");
       lines.push("9. BUDGET");
       lines.push(`CAPEX: ${capexNum.toLocaleString()} UAH — Equipment, construction, installation.`);
       lines.push(`OPEX: ${opexNum.toLocaleString()} UAH — Working capital, operations.`);
-      lines.push(`Own contribution: ${ownNum.toLocaleString()} UAH`);
+      if (hasOwnContrib) {
+        lines.push(`Own contribution: ${ownNum.toLocaleString()} UAH`);
+      }
       lines.push(`External funding needed: ${externalNeed.toLocaleString()} UAH`);
       lines.push("");
       lines.push("10. RISK ASSESSMENT");
@@ -433,6 +475,7 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
   const [revenue, setRevenue] = useState("");
   const [employment, setEmployment] = useState("");
   const [ownContrib, setOwnContrib] = useState("");
+  const [hasOwnContrib, setHasOwnContrib] = useState(false);
   const [timeline, setTimeline] = useState("");
 
   // Programs
@@ -524,6 +567,7 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
           capex={capex} setCapex={setCapex} opex={opex} setOpex={setOpex}
           revenue={revenue} setRevenue={setRevenue} employment={employment} setEmployment={setEmployment}
           ownContrib={ownContrib} setOwnContrib={setOwnContrib} timeline={timeline} setTimeline={setTimeline}
+          hasOwnContrib={hasOwnContrib} setHasOwnContrib={setHasOwnContrib}
           onNext={() => setStep(3)} onBack={() => setStep(1)}
         />
       )}
@@ -541,6 +585,7 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
         <Step4
           name={name} desc={desc} industry={industry} country={country}
           capex={capex} opex={opex} ownContrib={ownContrib} revenue={revenue} employment={employment} timeline={timeline}
+          hasOwnContrib={hasOwnContrib}
           selectedGrants={selectedGrants} selectedLoans={selectedLoans}
           applicationText={applicationText} setApplicationText={setApplicationText}
           generating={generating} downloading={false}
@@ -550,7 +595,7 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
 
       {/* Restart */}
       {step === 4 && applicationText && (
-        <button onClick={() => { setStep(1); setDesc(""); setName(""); setCapex(""); setOpex(""); setSelectedGrants([]); setSelectedLoans([]); setApplicationText(""); }} className="btn btn-outline btn-sm w-full">
+        <button onClick={() => { setStep(1); setDesc(""); setName(""); setCapex(""); setOpex(""); setHasOwnContrib(false); setOwnContrib(""); setSelectedGrants([]); setSelectedLoans([]); setApplicationText(""); }} className="btn btn-outline btn-sm w-full">
           ↻ Start a new project
         </button>
       )}
