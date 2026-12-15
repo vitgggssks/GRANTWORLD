@@ -190,11 +190,24 @@ function Step2({
    Step 3 — Search & select grant + loan programs
    ============================================================ */
 
+const PLATFORM_CHIPS: { key: string; label: string }[] = [
+  { key: "eu-portal", label: "EU Portal" },
+  { key: "diia", label: "Diia" },
+  { key: "grantsgov", label: "Grants.gov" },
+  { key: "getgrant", label: "GetGrant" },
+  { key: "fundinghub", label: "FundingHub" },
+  { key: "egrants", label: "eGrants" },
+  { key: "grantmarket", label: "GrantMarket" },
+  { key: "chaszmin", label: "Час змін" },
+  { key: "cordis", label: "CORDIS" },
+];
+
 function Step3({
   name, desc, industry, country, capex, opex, ownContrib, employment, timeline,
   selectedGrants, toggleGrant, selectedLoans, toggleLoan,
   grantsLoading, loansLoading,
   aiSearching, aiResults, runAiSearch,
+  aiPlatforms, aiPlatformCounts, setAiPlatforms,
   onNext, onBack,
 }: {
   name: string; desc: string; industry: string; country: string;
@@ -203,6 +216,7 @@ function Step3({
   selectedLoans: any[]; toggleLoan: (l: any) => void;
   grantsLoading: boolean; loansLoading: boolean;
   aiSearching: boolean; aiResults: any[]; runAiSearch: () => void;
+  aiPlatforms: string[]; aiPlatformCounts: Record<string, number>; setAiPlatforms: (p: string[]) => void;
   onNext: () => void; onBack: () => void;
 }) {
   return (
@@ -296,7 +310,7 @@ function Step3({
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold text-ink">🤖 AI Additional Search — grants with loan co-financing (internet-wide)</h3>
           <button
-            onClick={runAiSearch}
+            onClick={() => runAiSearch()}
             disabled={aiSearching}
             className="btn btn-primary btn-sm"
           >
@@ -304,8 +318,30 @@ function Step3({
           </button>
         </div>
         <p className="text-xs text-muted mb-3">
-          AI searches the project description across the local grant catalog (hybrid rule + semantic matching) AND live official sources — EU Funding & Tenders Portal, Diia — filtering for applications with credit/loan co-financing.
+          AI searches the project description across the local grant catalog (hybrid rule + semantic matching) AND live monitored platforms — EU Funding & Tenders Portal, Diia, Grants.gov, GetGrant, FundingHub, eGrants, GrantMarket, Час змін, CORDIS — filtering for applications with credit/loan co-financing.
         </p>
+        {/* Platform filter chips */}
+        <div className="flex gap-1.5 flex-wrap mb-3">
+          <button
+            onClick={() => setAiPlatforms([])}
+            className={`badge text-[11px] px-2.5 py-1 cursor-pointer border ${aiPlatforms.length === 0 ? "badge-brand border-indigo-300" : "badge-muted border-line"}`}
+          >
+            All platforms
+          </button>
+          {PLATFORM_CHIPS.map((p) => {
+            const active = aiPlatforms.includes(p.key);
+            const cnt = aiPlatformCounts?.[p.key] ?? 0;
+            return (
+              <button
+                key={p.key}
+                onClick={() => setAiPlatforms(active ? aiPlatforms.filter((x) => x !== p.key) : [...aiPlatforms, p.key])}
+                className={`badge text-[11px] px-2.5 py-1 cursor-pointer border ${active ? "badge-brand border-indigo-300" : "badge-muted border-line"}`}
+              >
+                {p.label}{cnt > 0 ? ` · ${cnt}` : ""}
+              </button>
+            );
+          })}
+        </div>
         {aiSearching ? (
           <div className="text-sm text-muted">
             🔄 AI is searching the full internet for grant applications with loan co-financing…
@@ -323,7 +359,9 @@ function Step3({
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-ink flex items-center gap-2 flex-wrap">
                     {r.title}
-                    <span className="badge badge-brand text-[10px]">{r.source}</span>
+                    <span className="badge badge-brand text-[10px]">
+                      {PLATFORM_CHIPS.find((p) => p.key === r.source)?.label || r.source}
+                    </span>
                     {r.coFinRequired && <span className="badge badge-warn text-[10px]">co-financing</span>}
                     {r.loanCombo && <span className="badge badge-ok text-[10px]">credit combo</span>}
                   </div>
@@ -560,6 +598,8 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
   // AI additional search — grants with loan co-financing
   const [aiSearching, setAiSearching] = useState(false);
   const [aiResults, setAiResults] = useState<any[]>([]);
+  const [aiPlatforms, setAiPlatforms] = useState<string[]>([]);
+  const [aiPlatformCounts, setAiPlatformCounts] = useState<Record<string, number>>({});
 
   // AI additional search handler
   async function runAiSearch() {
@@ -576,10 +616,12 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
           opex,
           ownContrib,
           coFinancingAvailable: hasOwnContrib,
+          platforms: aiPlatforms,
         }),
       });
       const data = await res.json();
       setAiResults(data.items || []);
+      setAiPlatformCounts(data.platformCounts || {});
     } catch {
       setAiResults([]);
     } finally {
@@ -702,6 +744,7 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
           selectedLoans={selectedLoans} toggleLoan={toggleLoan}
           grantsLoading={grantsLoading} loansLoading={loansLoading}
           aiSearching={aiSearching} aiResults={aiResults} runAiSearch={runAiSearch}
+          aiPlatforms={aiPlatforms} aiPlatformCounts={aiPlatformCounts} setAiPlatforms={setAiPlatforms}
           onNext={() => setStep(4)} onBack={() => setStep(2)}
         />
       )}
@@ -719,7 +762,7 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
 
       {/* Restart */}
       {step === 4 && applicationText && (
-        <button onClick={() => { setStep(1); setDesc(""); setName(""); setCapex(""); setOpex(""); setHasOwnContrib(false); setOwnContrib(""); setSelectedGrants([]); setSelectedLoans([]); setApplicationText(""); setAiResults([]); }} className="btn btn-outline btn-sm w-full">
+        <button onClick={() => { setStep(1); setDesc(""); setName(""); setCapex(""); setOpex(""); setHasOwnContrib(false); setOwnContrib(""); setSelectedGrants([]); setSelectedLoans([]); setApplicationText(""); setAiResults([]); setAiPlatforms([]); setAiPlatformCounts({}); }} className="btn btn-outline btn-sm w-full">
           ↻ Start a new project
         </button>
       )}
