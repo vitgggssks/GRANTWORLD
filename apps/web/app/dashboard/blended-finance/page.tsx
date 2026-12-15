@@ -194,6 +194,7 @@ function Step3({
   name, desc, industry, country, capex, opex, ownContrib, employment, timeline,
   selectedGrants, toggleGrant, selectedLoans, toggleLoan,
   grantsLoading, loansLoading,
+  aiSearching, aiResults, runAiSearch,
   onNext, onBack,
 }: {
   name: string; desc: string; industry: string; country: string;
@@ -201,6 +202,7 @@ function Step3({
   selectedGrants: any[]; toggleGrant: (g: any) => void;
   selectedLoans: any[]; toggleLoan: (l: any) => void;
   grantsLoading: boolean; loansLoading: boolean;
+  aiSearching: boolean; aiResults: any[]; runAiSearch: () => void;
   onNext: () => void; onBack: () => void;
 }) {
   return (
@@ -285,6 +287,69 @@ function Step3({
                 </div>
               </div>
             )) || <EmptyState title="No grants found" sub="Try adjusting filters or check back later." />}
+          </div>
+        )}
+      </Card>
+
+      {/* AI additional search — grants with loan co-financing across the internet */}
+      <Card className="card-pad">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-semibold text-ink">🤖 AI Additional Search — grants with loan co-financing (internet-wide)</h3>
+          <button
+            onClick={runAiSearch}
+            disabled={aiSearching}
+            className="btn btn-primary btn-sm"
+          >
+            {aiSearching ? "🔍 AI searching…" : "🔍 Run AI Search"}
+          </button>
+        </div>
+        <p className="text-xs text-muted mb-3">
+          AI searches the project description across the local grant catalog (hybrid rule + semantic matching) AND live official sources — EU Funding & Tenders Portal, Diia — filtering for applications with credit/loan co-financing.
+        </p>
+        {aiSearching ? (
+          <div className="text-sm text-muted">
+            🔄 AI is searching the full internet for grant applications with loan co-financing…
+          </div>
+        ) : aiResults.length > 0 ? (
+          <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
+            <div className="text-xs text-muted mb-1">
+              AI found {aiResults.length} application{aiResults.length !== 1 ? "s" : ""} with loan co-financing potential
+            </div>
+            {aiResults.map((r: any, idx: number) => (
+              <div
+                key={idx}
+                className="flex items-start gap-3 rounded-lg border border-line p-3 hover:bg-sidebar transition-colors"
+              >
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium text-ink flex items-center gap-2 flex-wrap">
+                    {r.title}
+                    <span className="badge badge-brand text-[10px]">{r.source}</span>
+                    {r.coFinRequired && <span className="badge badge-warn text-[10px]">co-financing</span>}
+                    {r.loanCombo && <span className="badge badge-ok text-[10px]">credit combo</span>}
+                  </div>
+                  <div className="text-xs text-muted line-clamp-2 mt-0.5">{r.summary?.slice(0, 150)}{r.summary?.length > 150 ? "…" : ""}</div>
+                  <div className="text-xs text-muted mt-1">
+                    {r.fundingMin || r.fundingMax ? `💰 ${r.fundingMin || 0} – ${r.fundingMax || 0} ${r.currency || "?"}` : "💰 See source"}
+                    {r.score ? ` · AI score ${r.score}` : ""}
+                  </div>
+                  {r.matchedKeywords?.length > 0 && (
+                    <div className="text-xs text-muted mt-1">🔑 matched: {r.matchedKeywords.join(", ")}</div>
+                  )}
+                  <a
+                    href={r.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-brand hover:underline mt-1 inline-block"
+                  >
+                    ↗ Apply / View source
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-xs text-muted">
+            Press <strong>Run AI Search</strong> to find additional grant applications with credit co-financing across the internet, based on your project description.
           </div>
         )}
       </Card>
@@ -492,6 +557,35 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
   const [selectedLoans, setSelectedLoans] = useState<any[]>([]);
   const [grantsLoading, setGrantsLoading] = useState(false);
   const [loansLoading, setLoansLoading] = useState(false);
+  // AI additional search — grants with loan co-financing
+  const [aiSearching, setAiSearching] = useState(false);
+  const [aiResults, setAiResults] = useState<any[]>([]);
+
+  // AI additional search handler
+  async function runAiSearch() {
+    setAiSearching(true);
+    try {
+      const res = await fetch("/api/v1/ai-cofund-search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          description: desc,
+          industry,
+          country,
+          capex,
+          opex,
+          ownContrib,
+          coFinancingAvailable: hasOwnContrib,
+        }),
+      });
+      const data = await res.json();
+      setAiResults(data.items || []);
+    } catch {
+      setAiResults([]);
+    } finally {
+      setAiSearching(false);
+    }
+  }
 
   // Application
   const [applicationText, setApplicationText] = useState("");
@@ -607,6 +701,7 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
           selectedGrants={selectedGrants} toggleGrant={toggleGrant}
           selectedLoans={selectedLoans} toggleLoan={toggleLoan}
           grantsLoading={grantsLoading} loansLoading={loansLoading}
+          aiSearching={aiSearching} aiResults={aiResults} runAiSearch={runAiSearch}
           onNext={() => setStep(4)} onBack={() => setStep(2)}
         />
       )}
@@ -624,7 +719,7 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
 
       {/* Restart */}
       {step === 4 && applicationText && (
-        <button onClick={() => { setStep(1); setDesc(""); setName(""); setCapex(""); setOpex(""); setHasOwnContrib(false); setOwnContrib(""); setSelectedGrants([]); setSelectedLoans([]); setApplicationText(""); }} className="btn btn-outline btn-sm w-full">
+        <button onClick={() => { setStep(1); setDesc(""); setName(""); setCapex(""); setOpex(""); setHasOwnContrib(false); setOwnContrib(""); setSelectedGrants([]); setSelectedLoans([]); setApplicationText(""); setAiResults([]); }} className="btn btn-outline btn-sm w-full">
           ↻ Start a new project
         </button>
       )}
