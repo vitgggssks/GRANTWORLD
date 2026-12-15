@@ -79,7 +79,7 @@ export default function TrackerPage({ searchParams }: { searchParams?: { project
   if (!selectedProject) return <EmptyState title="No projects" sub="Create a project first." action={<a href="/dashboard/intake" className="btn btn-primary btn-sm">Go to Intake</a>} />;
 
   return (
-    <div className="space-y-4">
+    <div className="w-full mx-auto max-w-6xl space-y-4">
       <SectionTitle title="Application Tracker" sub="Kanban workspace for managing application submissions"
         action={<button onClick={() => setShowForm(!showForm)} className="btn btn-primary btn-sm">+ New Application</button>}
       />
@@ -94,7 +94,7 @@ export default function TrackerPage({ searchParams }: { searchParams?: { project
       {showForm && (
         <Card className="card-pad">
           <h3 className="text-sm font-semibold text-ink mb-3">New Application</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
             <input value={form.grantTitle} onChange={(e) => setForm({ ...form, grantTitle: e.target.value })} placeholder="Grant title" className="rounded-lg border border-line px-3 py-2 text-sm" />
             <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="rounded-lg border border-line px-3 py-2 text-sm">
               {COLUMNS.map((c) => <option key={c.status} value={c.status}>{c.label}</option>)}
@@ -115,7 +115,7 @@ export default function TrackerPage({ searchParams }: { searchParams?: { project
         {COLUMNS.map((col) => {
           const colEntries = entries.filter((e) => e.status === col.status);
           return (
-            <div key={col.status} className="w-72 shrink-0">
+            <div key={col.status} className="w-64 sm:w-72 shrink-0">
               <div className="flex items-center gap-2 mb-2">
                 <div className={`w-2 h-2 rounded-full ${col.color}`} />
                 <span className="text-sm font-semibold text-ink">{col.label}</span>

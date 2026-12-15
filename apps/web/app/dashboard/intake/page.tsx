@@ -116,7 +116,7 @@ export default function IntakePage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="w-full mx-auto max-w-3xl space-y-6">
       <SectionTitle title="AI Project Intake" sub="Describe your business idea — get a structured Project Passport with AI recommendations" />
 
       {!passport ? (
@@ -237,7 +237,7 @@ export default function IntakePage() {
             <button onClick={() => { setPassport(null); setDesc(""); setProjectName(""); }} className="btn btn-outline btn-sm">← New intake</button>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Stat value={passport.country} label="Country" />
             <Stat value={passport.region || "—"} label="Region" />
             <Stat value={passport.industry} label="Industry" />
@@ -245,7 +245,7 @@ export default function IntakePage() {
             <Stat value={`${(passport.budget.capex || 0).toLocaleString()} UAH`} label="CAPEX" />
             <Stat value={`${(passport.budget.opex || 0).toLocaleString()} UAH`} label="OPEX" />
             <Stat value={`${(passport.budget.totalInvestment || 0).toLocaleString()} UAH`} label="Total Investment" />
-            <Stat value={`${(passport.budget.requiredExternalFunding || 0).toLocaleString()} UAH`} label="External Funding Needed" />
+            <Stat value={`${(passport.budget.requiredExternalFunding || 0).toLocaleString()} UAH`} label="External Funding" />
           </div>
 
           {passport.aiRecommendations && (

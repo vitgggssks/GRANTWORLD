@@ -113,7 +113,7 @@ export default function CapitalStackPage({ searchParams }: { searchParams?: { pr
   if (!selectedProject) return <EmptyState title="No projects yet" sub="Create a project in AI Project Intake first." action={<a href="/dashboard/intake" className="btn btn-primary btn-sm">Go to Intake</a>} />;
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="w-full mx-auto max-w-4xl space-y-6">
       <SectionTitle title="Capital Stack" sub="Interactive financial orchestration — combine grants, loans, and equity" />
 
       {/* Project selector */}
@@ -127,7 +127,7 @@ export default function CapitalStackPage({ searchParams }: { searchParams?: { pr
       {/* Strategy selector */}
       <Card className="card-pad">
         <h3 className="text-sm font-semibold text-ink mb-3">Financing Strategy</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {[
             { id: "grant_first", label: "Grant First", desc: "Apply for grants, then loan" },
             { id: "loan_first", label: "Loan First", desc: "Secure bank loan, then grants" },
@@ -149,7 +149,7 @@ export default function CapitalStackPage({ searchParams }: { searchParams?: { pr
       {/* Capital Stack Visualization */}
       {stackData && (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Stat value={`${stackData.totalGrant.toLocaleString()} UAH`} label="Grant Financing" hint={`${stackData.grantShare}%`} />
             <Stat value={`${stackData.totalLoan.toLocaleString()} UAH`} label="Loan Financing" hint="5-7-9%" />
             <Stat value={`${stackData.totalEquity.toLocaleString()} UAH`} label="Founder Equity" />
@@ -163,15 +163,15 @@ export default function CapitalStackPage({ searchParams }: { searchParams?: { pr
                 const total = activeStack.sources.filter((x: any) => x.enabled).reduce((sum: number, x: any) => sum + x.amount, 0);
                 const pct = total > 0 ? (s.amount / total) * 100 : 0;
                 return (
-                  <div key={s.id} className="flex items-center gap-3">
-                    <div className="w-28 text-sm text-ink shrink-0">{LABELS[s.type] || s.type}</div>
-                    <div className="flex-1 h-8 rounded-lg overflow-hidden flex">
-                      <div className={`${COLORS[s.type]} flex items-center justify-center text-white text-xs font-medium`} style={{ width: `${pct}%` }}>
+                  <div key={s.id} className="flex items-center gap-2 sm:gap-3">
+                    <div className="text-xs sm:text-sm text-ink shrink-0 w-16 sm:w-28">{LABELS[s.type] || s.type}</div>
+                    <div className="flex-1 min-w-0 h-7 sm:h-8 rounded-lg overflow-hidden flex">
+                      <div className={`${COLORS[s.type]} flex items-center justify-center text-white text-[10px] sm:text-xs font-medium`} style={{ width: `${pct}%` }}>
                         {pct > 10 ? `${pct.toFixed(1)}%` : ""}
                       </div>
                     </div>
-                    <div className="w-24 text-right text-sm text-ink">{s.amount.toLocaleString()} UAH</div>
-                    <button onClick={() => removeSource(s.id)} className="text-muted hover:text-bad">✕</button>
+                    <div className="text-xs text-right text-ink shrink-0 w-20 sm:w-24">{s.amount.toLocaleString()} UAH</div>
+                    <button onClick={() => removeSource(s.id)} className="text-muted hover:text-bad shrink-0 text-sm">✕</button>
                   </div>
                 );
               })}
@@ -181,7 +181,7 @@ export default function CapitalStackPage({ searchParams }: { searchParams?: { pr
           {/* Financial Summary */}
           <Card className="card-pad">
             <h3 className="text-sm font-semibold text-ink mb-4">Financial Summary</h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <Stat value={`${stackData.monthlyLoanPayment.toLocaleString()} UAH`} label="Monthly Loan Payment" />
               <Stat value={`${stackData.totalRepayment.toLocaleString()} UAH`} label="Total Repayment" />
               <Stat value={`${stackData.estimatedInterestCost.toLocaleString()} UAH`} label="Estimated Interest" />
@@ -194,7 +194,7 @@ export default function CapitalStackPage({ searchParams }: { searchParams?: { pr
           {/* Add source */}
           <Card className="card-pad">
             <h3 className="text-sm font-semibold text-ink mb-3">Add Financing Source</h3>
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
               <input value={newSource.name} onChange={(e) => setNewSource({ ...newSource, name: e.target.value })} placeholder="Name" className="rounded-lg border border-line px-3 py-2 text-sm" />
               <select value={newSource.type} onChange={(e) => setNewSource({ ...newSource, type: e.target.value })} className="rounded-lg border border-line px-3 py-2 text-sm">
                 <option value="grant">Grant</option>
@@ -254,7 +254,7 @@ export default function CapitalStackPage({ searchParams }: { searchParams?: { pr
       {/* Financial Simulator */}
       <Card className="card-pad">
         <h3 className="text-sm font-semibold text-ink mb-4">Financial Simulator</h3>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
           <div>
             <label className="block text-xs text-muted mb-1">Total Investment (UAH)</label>
             <input type="number" value={simParams.total} onChange={(e) => setSimParams({ ...simParams, total: e.target.value })} className="w-full rounded-lg border border-line px-3 py-2 text-sm" placeholder={project?.budget?.totalInvestment?.toString() || "0"} />
@@ -281,7 +281,7 @@ export default function CapitalStackPage({ searchParams }: { searchParams?: { pr
           </div>
         </div>
         {simResult && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Stat value={`${simResult.monthlyPayment.toLocaleString()} UAH`} label="Monthly Payment" />
             <Stat value={`${simResult.totalInterest.toLocaleString()} UAH`} label="Total Interest" />
             <Stat value={`${simResult.financingGap.toLocaleString()} UAH`} label="Financing Gap" />

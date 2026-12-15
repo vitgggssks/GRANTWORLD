@@ -51,7 +51,7 @@ export default function LoansPage() {
   const rule = rules[0];
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="w-full mx-auto max-w-3xl space-y-6">
       <SectionTitle title="Affordable Loans 5-7-9%" sub="Ukrainian state-supported lending — program overview, bank comparison, and eligibility checker" />
 
       {/* Disclaimer */}
@@ -75,14 +75,14 @@ export default function LoansPage() {
           <h2 className="text-lg font-bold text-ink mb-2">{program.name}</h2>
           <p className="text-sm text-muted mb-4">{program.description}</p>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
             <Stat value={rule ? `${rule.interestRateMin}-${rule.interestRateMax}%` : "—"} label="Interest Rate" />
             <Stat value={rule ? `${(rule.maxLoanAmount / 1000000).toFixed(0)}M UAH` : "—"} label="Max Loan" />
             <Stat value={rule ? `${rule.loanDurationMinMonths}-${rule.loanDurationMaxMonths} mo` : "—"} label="Duration" />
             <Stat value={rule?.collateralRequired ? "Required" : "Not required"} label="Collateral" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
             <div>
               <h3 className="text-sm font-semibold text-ink mb-2">Eligible Purposes</h3>
               <ul className="space-y-1">
@@ -135,7 +135,7 @@ export default function LoansPage() {
       {/* Eligibility Checker */}
       <Card className="card-pad">
         <h2 className="text-lg font-bold text-ink mb-4">Rule-Based Eligibility Checker</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <div>
             <label className="block text-xs text-muted mb-1">Country</label>
             <select value={checkCountry} onChange={(e) => setCheckCountry(e.target.value)} className="w-full rounded-lg border border-line px-3 py-2 text-sm">
