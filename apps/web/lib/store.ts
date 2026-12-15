@@ -39,6 +39,7 @@ import {
   ExternalAIExport, ExternalAIImport, ExchangeRate,
 } from "./blended";
 import { loanProgramsSeed, loanRulesSeed, bankProductsSeed, exchangeRatesSeed } from "./seed/blended";
+import { cofundGrantsSeed } from "./seed/cofundGrants";
 
 export interface DB {
   grants: GrantProgram[];
@@ -76,8 +77,12 @@ export interface DB {
 }
 
 function createDb(): DB {
+  // Merge curated co-financed programs into the ingested baseline (dedupe by id).
+  const baseline = ingestedBaseline();
+  const cofundIds = new Set(cofundGrantsSeed.map((g) => g.id));
+  const grants = [...baseline, ...cofundGrantsSeed.filter((g) => !cofundIds.has(g.id) || !baseline.some((b) => b.id === g.id))];
   return {
-    grants: [...ingestedBaseline()],
+    grants,
     countries,
     categories,
     users: usersSeed.map((u) => ({
@@ -164,6 +169,22 @@ export const dbReady: Promise<void> = (async () => {
         // Neon project with an empty gw_docs.
         for (const item of target) await pgSave(col, item.id, item);
       }
+    }
+    // Merge curated co-financed grant programs into the hydrated grant list
+    // (they are seeded in code, not in the ingested baseline). Persist any
+    // that are missing so they survive cold starts.
+    {
+      const grants = db.grants as Array<{ id: string }>;
+      const existing = new Set(grants.map((g) => g.id));
+      const merged: GrantProgram[] = [];
+      for (const g of cofundGrantsSeed) {
+        if (!existing.has(g.id)) {
+          grants.push(g);
+          merged.push(g);
+        }
+      }
+      for (const g of merged) await pgSave("grants", g.id, g);
+      if (merged.length > 0) console.log(`[gw:pg] merged ${merged.length} co-financed grant programs`);
     }
     // Data-integrity guard: coerce legacy/edge-case rows (e.g. string
     // list fields from early crawls) into the documented shapes.

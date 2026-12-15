@@ -255,7 +255,7 @@ function Step3({
       {/* Grant programs — worldwide, available in Ukraine */}
       <Card className="card-pad">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-ink">🌐 Grant Programs — worldwide, available in Ukraine</h3>
+          <h3 className="text-sm font-semibold text-ink">🌐 Grant Programs with co-financing — worldwide, available in Ukraine</h3>
           <span className="text-xs text-muted">{grantsLoading ? "Loading…" : `${(window as any).__grantsCount || 0} matching`}</span>
         </div>
         {grantsLoading ? (
@@ -273,9 +273,15 @@ function Step3({
                   <div className="text-sm font-medium text-ink flex items-center gap-2 flex-wrap">
                     {g.title}
                     <span className="badge badge-muted text-[10px]">{g.grant_type}</span>
+                    {g.co_financing_required && (
+                      <span className="badge badge-warn text-[10px]">co-financing</span>
+                    )}
                   </div>
                   <div className="text-xs text-muted line-clamp-2 mt-0.5">{g.summary?.slice(0, 150)}{g.summary?.length > 150 ? "…" : ""}</div>
                   <div className="text-xs text-muted mt-1">💰 {g.funding_min || 0} – {g.funding_max || 0} {g.currency || "UAH"} · 🌍 {(g.countries || []).join(", ").slice(0, 60)}</div>
+                  {g.co_financing_required && (
+                    <div className="text-xs text-amber-600 mt-1">⚖️ Co-financing required — state/grant funds combine with own + loan funds</div>
+                  )}
                 </div>
               </div>
             )) || <EmptyState title="No grants found" sub="Try adjusting filters or check back later." />}
@@ -514,9 +520,9 @@ export default function BlendedFinanceWizardPage({ searchParams }: { searchParam
       setLoansLoading(false);
     });
 
-    // Load grants — Ukraine-eligible, worldwide
+    // Load grants — Ukraine-eligible, worldwide, with co-financing
     setGrantsLoading(true);
-    fetch("/api/v1/grants?ua=1&open=1&limit=30").then((r) => r.json()).then((d) => {
+    fetch("/api/v1/grants?ua=1&open=1&cofund=1&limit=30").then((r) => r.json()).then((d) => {
       (window as any).__grantsList = d.items || [];
       (window as any).__grantsCount = d.total || 0;
       setGrantsLoading(false);
