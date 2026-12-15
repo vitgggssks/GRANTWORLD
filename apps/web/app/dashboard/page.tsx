@@ -44,11 +44,16 @@ export default async function DashboardHome() {
         <Stat value={db.loanPrograms.length} label="Loan Programs" hint="5-7-9% available" />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Link href="/dashboard/intake" className="card card-pad hover:border-brand transition-colors">
           <div className="text-2xl">🤖</div>
           <div className="text-sm font-semibold text-ink mt-2">AI Project Intake</div>
           <div className="text-xs text-muted mt-1">Describe your idea → structured Project Passport</div>
+        </Link>
+        <Link href="/dashboard/blended-finance" className="card card-pad hover:border-brand transition-colors">
+          <div className="text-2xl">🧭</div>
+          <div className="text-sm font-semibold text-ink mt-2">Blended Finance Wizard</div>
+          <div className="text-xs text-muted mt-1">Description → plan → programs → application</div>
         </Link>
         <Link href="/dashboard/capital-stack" className="card card-pad hover:border-brand transition-colors">
           <div className="text-2xl">📈</div>

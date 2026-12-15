@@ -10,6 +10,7 @@ const NAV: NavItem[] = [
   { href: "/dashboard/intake", label: "AI Project Intake", icon: "🤖" },
   { href: "/dashboard/loans-5-7-9", label: "Affordable Loans 5-7-9%", icon: "🏦" },
   { href: "/dashboard/capital-stack", label: "Blended Finance", icon: "📊" },
+  { href: "/dashboard/blended-finance", label: "Blended Finance Wizard", icon: "🧭" },
   { href: "/dashboard/capital-stack", label: "Capital Stack", icon: "📈" },
   { href: "/dashboard/applications", label: "Application Studio", icon: "✍️" },
   { href: "/dashboard/tracker", label: "Application Tracker", icon: "📋" },
