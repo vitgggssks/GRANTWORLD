@@ -171,10 +171,11 @@ export async function POST(req: NextRequest) {
   };
 
   // 3. Run hybrid AI matching over the local catalog — search directly for
-  //    co-financing + loan-combo programs, then score with the hybrid matcher.
+  //    co-financing-required programs (loan-combo compatibility is checked
+  //    separately in the localMatches filter below, since a grant with
+  //    co-financing can still be combined with a loan).
   const catalogRes = searchGrants({
     coFinRequired: true,
-    comboAllowed: true,
     country,
     limit: 80,
     all: true,
